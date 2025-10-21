@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1 class="page-title">Телефонный справочник</h1>
+  <form method="get" class="search-form">
+    <div class="form-row">
+      <label for="query">Поиск</label>
+      <input
+        type="text"
+        id="query"
+        name="query"
+        value="{{ query }}"
+        placeholder="Введите фамилию, имя или номер телефона"
+        required
+        autofocus
+      >
+    </div>
+
+    <fieldset class="form-row">
+      <legend>Где искать</legend>
+      <div class="checkbox-group">
+        {% for field in available_fields %}
+          <label>
+            <input
+              type="checkbox"
+              name="fields"
+              value="{{ field.key }}"
+              {% if field.key in selected_fields %}checked{% endif %}
+            >
+            {{ field.label }}
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="form-row match-type">
+      <span>Тип совпадения:</span>
+      <label>
+        <input type="radio" name="match_type" value="partial" {% if match_type != 'exact' %}checked{% endif %}>
+        Частичное
+      </label>
+      <label>
+        <input type="radio" name="match_type" value="exact" {% if match_type == 'exact' %}checked{% endif %}>
+        Полное
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit">Найти</button>
+    </div>
+  </form>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% else %}
+    {% if query %}
+      {% if results %}
+        <div class="results">
+          {% for entry in results %}
+            <article class="result-card">
+              <dl>
+                {% for field in entry.fields %}
+                  <div class="result-field">
+                    <dt>{{ field.label }}</dt>
+                    <dd>{{ field.value }}</dd>
+                  </div>
+                {% endfor %}
+              </dl>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">По запросу ничего не найдено.</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endblock %}
